@@ -506,6 +506,13 @@ restoreOverwrittenFilesWithOriginals().then(() => {
 
     // create a wallet when a new user is registered using API
     if (name === 'User') { // vuln-code-snippet neutral-line registerAdminChallenge
+      // Prevent mass assignment of sensitive fields (e.g., role) during user registration
+      resource.create.write.before((req: Request, res: Response, context: { continue: any }) => {
+        delete req.body.role
+        delete req.body.deluxeToken
+        delete req.body.isActive
+        return context.continue
+      })
       resource.create.send.before((req: Request, res: Response, context: { instance: { id: any }, continue: any }) => { // vuln-code-snippet vuln-line registerAdminChallenge
         WalletModel.create({ UserId: context.instance.id }).catch((err: unknown) => {
           console.log(err)

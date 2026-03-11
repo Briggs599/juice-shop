@@ -63,5 +63,8 @@ config/*.yml
 !config/oss.yml
 !config/defcon33.yml
 
+# Seed data with credentials - use environment variables instead
+data/static/users.yml
+
 # System Files
 .DS_Store

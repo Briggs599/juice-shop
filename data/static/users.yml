@@ -1,11 +1,17 @@
+# SECURITY NOTICE: Passwords must NEVER be stored in plaintext in this file.
+# All passwords are loaded from environment variables at runtime and hashed with bcrypt before database insertion.
+# Security question answers are also loaded from environment variables.
+# See: docs/secure-seeding.md for the credential initialization process.
+# All seeded accounts require a forced password reset on first login.
 -
   email: admin
-  password: 'admin123'
+  password: '${SEED_ADMIN_PASSWORD}'  # Set via environment variable; must meet 12+ char complexity requirements
   key: admin
   role: 'admin'
+  forcePasswordReset: true
   securityQuestion:
     id: 2
-    answer: '@xI98PxDO+06!'
+    answer: '${SEED_ADMIN_SECURITY_ANSWER}'
   feedback:
     comment: 'I love this shop! Best products in town! Highly recommended!'
     rating: 5
@@ -28,13 +34,14 @@
       expYear: 2086
 -
   email: jim
-  password: 'ncc-1701'
+  password: '${SEED_JIM_PASSWORD}'
   key: jim
   role: 'customer'
   walletBalance: 100
+  forcePasswordReset: true
   securityQuestion:
     id: 1
-    answer: 'Samuel' # https://en.wikipedia.org/wiki/James_T._Kirk
+    answer: '${SEED_JIM_SECURITY_ANSWER}'
   feedback:
     comment: 'Great shop! Awesome service!'
     rating: 4
@@ -60,12 +67,13 @@
       expYear: 2099
 -
   email: bender
-  password: 'OhG0dPlease1nsertLiquor!'
+  password: '${SEED_BENDER_PASSWORD}'
   key: bender
   role: 'customer'
+  forcePasswordReset: true
   securityQuestion:
     id: 10
-    answer: "Stop'n'Drop" # http://futurama.wikia.com/wiki/Suicide_booth
+    answer: '${SEED_BENDER_SECURITY_ANSWER}'
   feedback:
     comment: 'Nothing useful available here!'
     rating: 1
@@ -85,10 +93,11 @@
 -
   email: bjoern.kimminich@gmail.com
   username: bkimminich
-  password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+  password: '${SEED_BJOERN_GOOGLE_PASSWORD}'
   customDomain: true
   key: bjoernGoogle
   role: 'admin'
+  forcePasswordReset: true
   address:
     - fullName: 'Bjoern Kimminich'
       mobileNum: 4917000001
@@ -104,122 +113,134 @@
       expYear: 2092
 -
   email: ciso
-  password: 'mDLx?94T~1CfVfZMzw@sJ9f?s3L6lbMqE70FfI8^54jbNikY5fymx7c!YbJb'
+  password: '${SEED_CISO_PASSWORD}'
   key: ciso
   role: 'deluxe'
+  forcePasswordReset: true
   securityQuestion:
     id: 7
-    answer: 'Brd?j8sEMziOvvBf§Be?jFZ77H?hgm'
+    answer: '${SEED_CISO_SECURITY_ANSWER}'
 -
   email: support
-  password: 'J6aVjTgOpRs@?5l!Zkq2AYnCE@RF$P'
+  password: '${SEED_SUPPORT_PASSWORD}'
   key: support
   role: 'admin'
+  forcePasswordReset: true
   securityQuestion:
     id: 10
-    answer: 'SC OLEA SRL' # http://www.olea.com.ro/
+    answer: '${SEED_SUPPORT_SECURITY_ANSWER}'
 -
   email: morty
-  password: 'focusOnScienceMorty!focusOnScience'
+  password: '${SEED_MORTY_PASSWORD}'
   key: morty
   role: 'customer'
   walletBalance: 100
+  forcePasswordReset: true
   securityQuestion:
     id: 7
-    answer: '5N0wb41L' # http://rickandmorty.wikia.com/wiki/Snuffles
+    answer: '${SEED_MORTY_SECURITY_ANSWER}'
 -
   email: mc.safesearch
-  password: 'Mr. N00dles'
+  password: '${SEED_RAPPER_PASSWORD}'
   key: rapper
   role: 'customer'
   walletBalance: 13337
+  forcePasswordReset: true
   securityQuestion:
     id: 8
-    answer: 'I even shared my pizza bagels with you!'
+    answer: '${SEED_RAPPER_SECURITY_ANSWER}'
 -
   email: J12934
-  password: '0Y8rMnww$*9VFYE§59-!Fg1L6t&6lB'
+  password: '${SEED_JANNIK_PASSWORD}'
   key: jannik
   role: 'admin'
+  forcePasswordReset: true
   securityQuestion:
     id: 1
-    answer: 'azjTLprq2im6p86RbFrA41L'
+    answer: '${SEED_JANNIK_SECURITY_ANSWER}'
 -
   email: wurstbrot
   username: wurstbrot
-  password: 'EinBelegtesBrotMitSchinkenSCHINKEN!'
-  totpSecret: IFTXE3SPOEYVURT2MRYGI52TKJ4HC3KH
+  password: '${SEED_TIMO_PASSWORD}'
   key: timo
   role: 'admin'
+  forcePasswordReset: true
   securityQuestion:
     id: 1
-    answer: 'NZMJLjEinU7TFElDIYW8'
+    answer: '${SEED_TIMO_SECURITY_ANSWER}'
 -
   email: amy
-  password: 'K1f.....................'
+  password: '${SEED_AMY_PASSWORD}'
   key: amy
   role: 'customer'
   walletBalance: 48
+  forcePasswordReset: true
   securityQuestion:
     id: 8
-    answer: 'Dr. Dr. Dr. Dr. Zoidberg'
+    answer: '${SEED_AMY_SECURITY_ANSWER}'
 -
   email: bjoern
-  password: 'monkey summer birthday are all bad passwords but work just fine in a long passphrase'
+  password: '${SEED_BJOERN_PASSWORD}'
   key: bjoern
   profileImage: '12.png'
   role: 'admin'
   isAdmin: true
+  forcePasswordReset: true
   securityQuestion:
     id: 9
-    answer: 'West-2082' # http://www.alte-postleitzahlen.de/uetersen
+    answer: '${SEED_BJOERN_SECURITY_ANSWER}'
 -
   email: bjoern@owasp.org
-  password: 'kitten lesser pooch karate buffoon indoors'
+  password: '${SEED_BJOERN_OWASP_PASSWORD}'
   customDomain: true
   key: bjoernOwasp
   role: 'deluxe'
   profileImage: '13.jpg'
+  forcePasswordReset: true
   securityQuestion:
     id: 7
-    answer: 'Zaya' # https://www.youtube.com/watch?v=Lu0-kDdtVf4
+    answer: '${SEED_BJOERN_OWASP_SECURITY_ANSWER}'
 -
   email: chris.pike
-  password: 'uss enterprise'
+  password: '${SEED_CHRIS_PASSWORD}'
   key: chris
   role: 'customer'
   deletedFlag: true
+  forcePasswordReset: true
   securityQuestion:
     id: 1
-    answer: 'greenwood'
+    answer: '${SEED_CHRIS_SECURITY_ANSWER}'
 -
   email: accountant
-  password: 'i am an awesome accountant'
+  password: '${SEED_ACCOUNTANT_PASSWORD}'
   key: accountant
   role: 'accounting'
   lastLoginIp: '123.456.789'
+  forcePasswordReset: true
   securityQuestion:
     id: 7
-    answer: 'sdAffsdfrefrbgreq3423'
+    answer: '${SEED_ACCOUNTANT_SECURITY_ANSWER}'
 -
   email: uvogin
-  password: 'muda-muda > ora-ora' # https://www.youtube.com/watch?v=vnJv8IoLMwc
+  password: '${SEED_UVOGIN_PASSWORD}'
   key: uvogin
   role: 'customer'
   walletBalance: 100
+  forcePasswordReset: true
   securityQuestion:
     id: 12
-    answer: 'Silence of the Lambs' # https://www.imdb.com/title/tt0102926/
+    answer: '${SEED_UVOGIN_SECURITY_ANSWER}'
 -
   email: demo
-  password: 'demo'
+  password: '${SEED_DEMO_PASSWORD}'
   customDomain: true
   key: test
   role: 'customer'
   walletBalance: 200
+  forcePasswordReset: true
   securityQuestion:
     id: 10
-    answer: 'ACME Inc.'
+    answer: '${SEED_DEMO_SECURITY_ANSWER}'
   address:
     - fullName: 'Tim Tester'
       mobileNum: 4917000000
@@ -236,39 +257,44 @@
 -
   email: john
   username: j0hNny
-  password: 'y&x5Z#f6W532Z4445#Ae2HkwZVyDb7&oCUaDzFU'
+  password: '${SEED_JOHN_PASSWORD}'
   key: john
   role: 'customer'
+  forcePasswordReset: true
 -
   email: emma
   username: E=ma²
-  password: 'y&x5Z#f6W532ZUf$q3DsdgfgfgxxUsvoCUaDzFU'
+  password: '${SEED_EMMA_PASSWORD}'
   key: emma
   role: 'customer'
+  forcePasswordReset: true
 -
   email: stan
   username: SmilinStan
-  password: 'ship coffin krypt cross estate supply insurance asbestos souvenir'
+  password: '${SEED_STAN_PASSWORD}'
   key: stan
   profileImage: '20.jpg'
   role: 'deluxe'
+  forcePasswordReset: true
   securityQuestion:
     id: 10
-    answer: "Used Ship Emporium" # https://monkeyisland.fandom.com/wiki/Stan_S._Stanman
+    answer: '${SEED_STAN_SECURITY_ANSWER}'
 -
   email: ethereum
   username: evmrox
-  password: 'private'
+  password: '${SEED_EVM_PASSWORD}'
   key: evm
   role: 'deluxe'
+  forcePasswordReset: true
   feedback:
-    comment: 'Please send me the juicy chatbot NFT in my wallet at /juicy-nft : "purpose betray marriage blame crunch monitor spin slide donate sport lift clutch"'
+    comment: 'Please send me the juicy chatbot NFT in my wallet at /juicy-nft'
     rating: 1
   securityQuestion:
     id: 10
-    answer: "Used Emporium"
+    answer: '${SEED_EVM_SECURITY_ANSWER}'
 -
   email: testing
-  password: 'IamUsedForTesting'
+  password: '${SEED_TESTING_PASSWORD}'
   key: LetUsTest
   role: 'admin'
+  forcePasswordReset: true

@@ -4,6 +4,7 @@
  */
 
 import fs from 'node:fs'
+import path from 'node:path'
 import { Readable } from 'node:stream'
 import { finished } from 'node:stream/promises'
 import { type Request, type Response, type NextFunction } from 'express'
@@ -25,11 +26,18 @@ export function profileImageUrlUpload () {
           if (!response.ok || !response.body) {
             throw new Error('url returned a non-OK status code or an empty body')
           }
-          const ext = ['jpg', 'jpeg', 'png', 'svg', 'gif'].includes(url.split('.').slice(-1)[0].toLowerCase()) ? url.split('.').slice(-1)[0].toLowerCase() : 'jpg'
-          const fileStream = fs.createWriteStream(`frontend/dist/frontend/assets/public/images/uploads/${loggedInUser.data.id}.${ext}`, { flags: 'w' })
+          const urlExt = url.split('.').slice(-1)[0].toLowerCase()
+          const ext = ['jpg', 'jpeg', 'png', 'svg', 'gif'].includes(urlExt) ? urlExt : 'jpg'
+          const safeFilename = path.basename(`${loggedInUser.data.id}.${ext}`)
+          const uploadDir = path.resolve('frontend/dist/frontend/assets/public/images/uploads')
+          const fullPath = path.join(uploadDir, safeFilename)
+          if (!path.resolve(fullPath).startsWith(uploadDir)) {
+            throw new Error('Invalid file path')
+          }
+          const fileStream = fs.createWriteStream(fullPath, { flags: 'w' })
           await finished(Readable.fromWeb(response.body as any).pipe(fileStream))
           const user = await UserModel.findByPk(loggedInUser.data.id)
-          await user?.update({ profileImage: `/assets/public/images/uploads/${loggedInUser.data.id}.${ext}` })
+          await user?.update({ profileImage: `/assets/public/images/uploads/${safeFilename}` })
         } catch (error) {
           try {
             const user = await UserModel.findByPk(loggedInUser.data.id)

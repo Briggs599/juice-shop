@@ -16,6 +16,10 @@ const sleep = async (ms: number) => await new Promise(resolve => setTimeout(reso
 export function likeProductReviews () {
   return async (req: Request, res: Response, next: NextFunction) => {
     const id = req.body.id
+    // Validate that id is a string matching MongoDB ObjectId format (24 hex characters)
+    if (typeof id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(id)) {
+      return res.status(400).json({ error: 'Invalid id' })
+    }
     const user = security.authenticatedUsers.from(req)
     if (!user) {
       return res.status(401).json({ error: 'Unauthorized' })

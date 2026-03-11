@@ -4,6 +4,7 @@
  */
 
 import fs from 'node:fs/promises'
+import path from 'node:path'
 import { type Request, type Response, type NextFunction } from 'express'
 import fileType from 'file-type'
 
@@ -38,7 +39,21 @@ export function profileImageFileUpload () {
       return
     }
 
-    const filePath = `frontend/dist/frontend/assets/public/images/uploads/${loggedInUser.data.id}.${uploadedFileType.ext}`
+    const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp', 'tiff']
+    const ext = uploadedFileType.ext
+    if (!allowedExtensions.includes(ext)) {
+      res.status(415)
+      next(new Error(`Profile image upload does not accept this file type: ${uploadedFileType.mime}`))
+      return
+    }
+    const uploadsDir = path.resolve('frontend/dist/frontend/assets/public/images/uploads')
+    const fileName = path.basename(`${loggedInUser.data.id}.${ext}`)
+    const filePath = path.join(uploadsDir, fileName)
+    if (!filePath.startsWith(uploadsDir)) {
+      res.status(403)
+      next(new Error('Invalid file path'))
+      return
+    }
     try {
       await fs.writeFile(filePath, buffer)
     } catch (err) {

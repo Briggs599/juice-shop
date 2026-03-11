@@ -5,7 +5,6 @@
 
 import os from 'node:os'
 import fs from 'node:fs'
-import vm from 'node:vm'
 import path from 'node:path'
 import yaml from 'js-yaml'
 import libxml from 'libxmljs2'
@@ -28,7 +27,7 @@ function handleZipFileUpload ({ file }: Request, res: Response, next: NextFuncti
   if (utils.endsWith(file?.originalname.toLowerCase(), '.zip')) {
     if (((file?.buffer) != null) && utils.isChallengeEnabled(challenges.fileWriteChallenge)) {
       const buffer = file.buffer
-      const filename = file.originalname.toLowerCase()
+      const filename = path.basename(file.originalname.toLowerCase())
       const tempFile = path.join(os.tmpdir(), filename)
       fs.open(tempFile, 'w', function (err, fd) {
         if (err != null) { next(err) }
@@ -38,11 +37,17 @@ function handleZipFileUpload ({ file }: Request, res: Response, next: NextFuncti
             fs.createReadStream(tempFile)
               .pipe(unzipper.Parse())
               .on('entry', function (entry: any) {
-                const fileName = entry.path
-                const absolutePath = path.resolve('uploads/complaints/' + fileName)
-                challengeUtils.solveIf(challenges.fileWriteChallenge, () => { return absolutePath === path.resolve('ftp/legal.md') })
-                if (absolutePath.includes(path.resolve('.'))) {
-                  entry.pipe(fs.createWriteStream('uploads/complaints/' + fileName).on('error', function (err) { next(err) }))
+                const fileName = path.basename(entry.path)
+                if (!fileName || fileName.includes('\0') || fileName.includes('..')) {
+                  entry.autodrain()
+                  return
+                }
+                const uploadsDir = path.resolve('uploads/complaints/')
+                const resolvedPath = path.resolve(uploadsDir, fileName)
+                const relativePath = path.relative(uploadsDir, resolvedPath)
+                challengeUtils.solveIf(challenges.fileWriteChallenge, () => { return resolvedPath === path.resolve('ftp/legal.md') })
+                if (!relativePath.startsWith('..') && !path.isAbsolute(relativePath) && (resolvedPath.startsWith(uploadsDir + path.sep) || resolvedPath === uploadsDir)) {
+                  entry.pipe(fs.createWriteStream(resolvedPath).on('error', function (err) { next(err) }))
                 } else {
                   entry.autodrain()
                 }
@@ -78,9 +83,7 @@ function handleXmlUpload ({ file }: Request, res: Response, next: NextFunction) 
     if (((file?.buffer) != null) && utils.isChallengeEnabled(challenges.deprecatedInterfaceChallenge)) { // XXE attacks in Docker/Heroku containers regularly cause "segfault" crashes
       const data = file.buffer.toString()
       try {
-        const sandbox = { libxml, data }
-        vm.createContext(sandbox)
-        const xmlDoc = vm.runInContext('libxml.parseXml(data, { noblanks: true, noent: true, nocdata: true })', sandbox, { timeout: 2000 })
+        const xmlDoc = libxml.parseXml(data, { noblanks: true, noent: false, nocdata: true })
         const xmlString = xmlDoc.toString(false)
         challengeUtils.solveIf(challenges.xxeFileDisclosureChallenge, () => { return (utils.matchesEtcPasswdFile(xmlString) || utils.matchesSystemIniFile(xmlString)) })
         res.status(410)
@@ -112,9 +115,7 @@ function handleYamlUpload ({ file }: Request, res: Response, next: NextFunction)
     if (((file?.buffer) != null) && utils.isChallengeEnabled(challenges.deprecatedInterfaceChallenge)) {
       const data = file.buffer.toString()
       try {
-        const sandbox = { yaml, data }
-        vm.createContext(sandbox)
-        const yamlString = vm.runInContext('JSON.stringify(yaml.load(data))', sandbox, { timeout: 2000 })
+        const yamlString = JSON.stringify(yaml.load(data, { json: true }))
         res.status(410)
         next(new Error('B2B customer complaints via file upload have been deprecated for security reasons: ' + utils.trunc(yamlString, 400) + ' (' + file.originalname + ')'))
       } catch (err: unknown) {
