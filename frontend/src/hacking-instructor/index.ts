@@ -123,7 +123,9 @@ function loadHint (hint: ChallengeHint): HTMLElement {
   const picture = createElement('img', pictureStyles, { src: '/assets/public/images/hackingInstructor.png' })
 
   const textBox = createElement('span', { flexGrow: '2' })
-  textBox.innerHTML = snarkdown(hint.text)
+  const parser = new DOMParser()
+  const doc = parser.parseFromString(snarkdown(hint.text), 'text/html')
+  Array.from(doc.body.childNodes).forEach(node => textBox.appendChild(node))
 
   const cancelButtonStyles = {
     textDecoration: 'none',

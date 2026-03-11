@@ -6,6 +6,7 @@
 import { type NextFunction, type Request, type Response } from 'express'
 import yaml from 'js-yaml'
 import fs from 'node:fs'
+import path from 'node:path'
 
 import { getCodeChallenges } from '../lib/codingChallenges'
 import * as challengeUtils from '../lib/challengeUtils'
@@ -86,8 +87,19 @@ export const checkVulnLines = () => async (req: Request<Record<string, unknown>,
   const selectedLines: number[] = req.body.selectedLines
   const verdict = getVerdict(vulnLines, neutralLines, selectedLines)
   let hint
-  if (fs.existsSync('./data/static/codefixes/' + key + '.info.yml')) {
-    const codingChallengeInfos = yaml.load(fs.readFileSync('./data/static/codefixes/' + key + '.info.yml', 'utf8'))
+  if (!/^[a-zA-Z0-9_-]+$/.test(key)) {
+    res.status(400).json({ status: 'error', error: 'Invalid key format' })
+    return
+  }
+  const baseDir = path.resolve('./data/static/codefixes/')
+  const filePath = path.join(baseDir, key + '.info.yml')
+  const resolvedPath = path.resolve(filePath)
+  if (!resolvedPath.startsWith(baseDir + path.sep) && resolvedPath !== baseDir) {
+    res.status(400).json({ status: 'error', error: 'Invalid file path' })
+    return
+  }
+  if (fs.existsSync(resolvedPath)) {
+    const codingChallengeInfos = yaml.load(fs.readFileSync(resolvedPath, 'utf8'))
     if (codingChallengeInfos?.hints) {
       if (accuracy.getFindItAttempts(key) > codingChallengeInfos.hints.length) {
         if (vulnLines.length === 1) {

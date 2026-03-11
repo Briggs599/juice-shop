@@ -4,6 +4,7 @@
  */
 
 import fs from 'node:fs'
+import path from 'node:path'
 import { Readable } from 'node:stream'
 import { finished } from 'node:stream/promises'
 import { type Request, type Response, type NextFunction } from 'express'
@@ -25,8 +26,20 @@ export function profileImageUrlUpload () {
           if (!response.ok || !response.body) {
             throw new Error('url returned a non-OK status code or an empty body')
           }
-          const ext = ['jpg', 'jpeg', 'png', 'svg', 'gif'].includes(url.split('.').slice(-1)[0].toLowerCase()) ? url.split('.').slice(-1)[0].toLowerCase() : 'jpg'
-          const fileStream = fs.createWriteStream(`frontend/dist/frontend/assets/public/images/uploads/${loggedInUser.data.id}.${ext}`, { flags: 'w' })
+          const allowedExts = ['jpg', 'jpeg', 'png', 'svg', 'gif']
+          const rawExt = url.split('.').slice(-1)[0].toLowerCase()
+          const ext = allowedExts.includes(rawExt) ? rawExt : 'jpg'
+          const userId = String(loggedInUser.data.id)
+          if (!/^\d+$/.test(userId)) {
+            throw new Error('Invalid user ID format')
+          }
+          const uploadsDir = 'frontend/dist/frontend/assets/public/images/uploads'
+          const safePath = path.join(uploadsDir, `${userId}.${ext}`)
+          const resolved = path.resolve(safePath)
+          if (!resolved.startsWith(path.resolve(uploadsDir) + path.sep) && resolved !== path.resolve(uploadsDir)) {
+            throw new Error('Invalid file path: path traversal detected')
+          }
+          const fileStream = fs.createWriteStream(resolved, { flags: 'w' })
           await finished(Readable.fromWeb(response.body as any).pipe(fileStream))
           const user = await UserModel.findByPk(loggedInUser.data.id)
           await user?.update({ profileImage: `/assets/public/images/uploads/${loggedInUser.data.id}.${ext}` })

@@ -9,9 +9,16 @@ export const redirectAllowlist = new Set([
 ])
 
 export const isRedirectAllowed = (url: string) => {
-  let allowed = false
-  for (const allowedUrl of redirectAllowlist) {
-    allowed = allowed || url.includes(allowedUrl)
+  try {
+    const parsedUrl = new URL(url);
+    for (const allowedUrl of redirectAllowlist) {
+      const parsedAllowedUrl = new URL(allowedUrl);
+      if (parsedUrl.origin === parsedAllowedUrl.origin) {
+        return true;
+      }
+    }
+  } catch (e) {
+    // Invalid URL format
   }
-  return allowed
+  return false;
 }

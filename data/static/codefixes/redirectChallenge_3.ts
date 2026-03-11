@@ -11,8 +11,14 @@ export const redirectAllowlist = new Set([
 
 export const isRedirectAllowed = (url: string) => {
   let allowed = false
-  for (const allowedUrl of redirectAllowlist) {
-    allowed = allowed || url.includes(escapeHTML(allowedUrl))
+  try {
+    const parsedInput = new URL(url)
+    for (const allowedUrl of redirectAllowlist) {
+      const allowedParsed = new URL(allowedUrl)
+      allowed = allowed || allowedParsed.hostname === parsedInput.hostname
+    }
+  } catch {
+    allowed = false
   }
   return allowed
 }

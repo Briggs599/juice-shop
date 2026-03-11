@@ -1,6 +1,6 @@
 -
   email: admin
-  password: 'admin123'
+  password: 'jM!s9yR$2kLpQ7vX#nW4bZ&8cF@3dH6g' # Auto-generated strong password replacing default 'admin123'
   key: admin
   role: 'admin'
   securityQuestion:
@@ -148,7 +148,6 @@
   email: wurstbrot
   username: wurstbrot
   password: 'EinBelegtesBrotMitSchinkenSCHINKEN!'
-  totpSecret: IFTXE3SPOEYVURT2MRYGI52TKJ4HC3KH
   key: timo
   role: 'admin'
   securityQuestion:

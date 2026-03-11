@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import path from 'node:path'
 import yaml from 'js-yaml'
 import { type NextFunction, type Request, type Response } from 'express'
 
@@ -77,8 +78,15 @@ export const checkCorrectFix = () => async (req: Request<Record<string, unknown>
     })
   } else {
     let explanation
-    if (fs.existsSync('./data/static/codefixes/' + key + '.info.yml')) {
-      const codingChallengeInfos = yaml.load(fs.readFileSync('./data/static/codefixes/' + key + '.info.yml', 'utf8'))
+    const safeKey = path.basename(key)
+    const baseDir = path.resolve('./data/static/codefixes/')
+    const safePath = path.resolve(baseDir, safeKey + '.info.yml')
+    if (!safePath.startsWith(baseDir + path.sep)) {
+      res.status(403).json({ error: 'Invalid key' })
+      return
+    }
+    if (fs.existsSync(safePath)) {
+      const codingChallengeInfos = yaml.load(fs.readFileSync(safePath, 'utf8'))
       const selectedFixInfo = codingChallengeInfos?.fixes.find(({ id }: { id: number }) => id === selectedFix + 1)
       if (selectedFixInfo?.explanation) explanation = res.__(selectedFixInfo.explanation)
     }
